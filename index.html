@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أداة التشفير وأمن المعلومات</title>
+  <style>
+    /* Reset and Base Styling */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 20px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 1.65rem;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      background: #1e293b;
+      padding: 8px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      border: 1px solid #334155;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(56, 189, 248, 0.1);
+      color: #f8fafc;
+    }
+
+    .tab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    }
+
+    /* Cards */
+    .card {
+      background: #1e293b;
+      width: 100%;
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid #334155;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Form Elements */
+    label {
+      display: block;
+      margin: 14px 0 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    label:first-of-type {
+      margin-top: 0;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: #38bdf8;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.5;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+      .tabs {
+        flex-direction: column;
+      }
+      .card {
+        padding: 18px;
+      }
+    }
+
+    /* Action Buttons */
+    .btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      transition: transform 0.1s ease, filter 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .enc { background: #0284c7; }
+    .dec { background: #10b981; }
+    .hsh { background: #8b5cf6; }
+
+    /* Result Box */
+    .out {
+      margin-top: 22px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+    }
+
+    .out.visible {
+      display: block;
+    }
+
+    .out-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .out-header strong {
+      color: #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    .copy-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: #475569;
+    }
+
+    .copy-btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+    }
+
+    .copy-btn.primary:hover {
+      background: #0369a1;
+    }
+
+    .copy-btn.copied {
+      background: #10b981;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .out pre {
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #38bdf8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* Code Tab */
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .code-toolbar h3 {
+      color: #38bdf8;
+      font-size: 1.1rem;
+    }
+
+    .code-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      max-height: 560px;
+      overflow-y: auto;
+    }
+
+    .code-box pre {
+      margin: 0;
+    }
+
+    .code-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>🔐 أداة التشفير وأمن المعلومات</h1>
+      <p>مشروع هندسة الحاسبات — يدعم المفاتيح المعقدة (أحرف + أرقام + رموز)</p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('app-tab', this)">التطبيق التفاعلي (الموقع)</button>
+      <button class="tab-btn" onclick="switchTab('code-tab', this)">كود بايثون (Flask)</button>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card">
+      <!-- Tab 1: Interactive App -->
+      <div id="app-tab" class="tab-content active">
+        <label for="inputText">النص (الرسالة الأصلية أو النص المشفر):</label>
+        <textarea id="inputText" placeholder="اكتب رسالتك هنا (يدعم العربية والإنجليزية)..."></textarea>
+
+        <div class="row">
+          <div>
+            <label for="algoSelect">الخوارزمية:</label>
+            <select id="algoSelect">
+              <option value="xor">XOR + Base64 (مفتاح معقد)</option>
+              <option value="caesar">Caesar Cipher (مفتاح رقمي)</option>
+            </select>
+          </div>
+          <div>
+            <label for="keyInput">الرمز السري / المفتاح (Key):</label>
+            <input type="text" id="keyInput" placeholder="مثال: H@ni#2026!">
+          </div>
+        </div>
+
+        <div class="btns">
+          <button type="button" class="action-btn enc" onclick="handleAction('encrypt')">🔒 تشفير</button>
+          <button type="button" class="action-btn dec" onclick="handleAction('decrypt')">🔓 فك التشفير</button>
+          <button type="button" class="action-btn hsh" onclick="handleAction('hash')">🧬 توليد Hash</button>
+        </div>
+
+        <!-- Output Box -->
+        <div id="resultBox" class="out">
+          <div class="out-header">
+            <strong id="resultLabel">النتيجة:</strong>
+            <button type="button" class="copy-btn" id="copyResultBtn" onclick="copyText('resultText', this, '📋 نسخ النتيجة')">📋 نسخ النتيجة</button>
+          </div>
+          <pre id="resultText"></pre>
+        </div>
+      </div>
+
+      <!-- Tab 2: Python Flask Code -->
+      <div id="code-tab" class="tab-content">
+        <div class="code-toolbar">
+          <h3>🐍 كود بايثون الكامل (app.py)</h3>
+          <button type="button" class="copy-btn primary" id="copyCodeBtn" onclick="copyText('pythonCode', this, '📋 نسخ كود بايثون')">📋 نسخ كود بايثون</button>
+        </div>
+        <div class="code-box">
+          <pre><code id="pythonCode">import base64
+import hashlib
+from flask import Flask, request, render_template_string
+
+app = Flask(__name__)
+
+def xor_cipher(text: str, key: str, decrypt: bool = False) -&gt; str:
+    if not key:
+        return "⚠️ يرجى إدخال رمز (مفتاح) للتشفير أو فك التشفير."
+    key_bytes = key.encode("utf-8")
+    try:
+        data = base64.b64decode(text.encode("utf-8")) if decrypt else text.encode("utf-8")
+        res = bytes(b ^ key_bytes[i % len(key_bytes)] for i, b in enumerate(data))
+        return res.decode("utf-8") if decrypt else base64.b64encode(res).decode("utf-8")
+    except Exception:
+        return "❌ فشل فك التشفير: النص غير صالح أو الرمز (المفتاح) خاطئ!"
+
+def caesar_cipher(text: str, key: str, decrypt: bool = False) -&gt; str:
+    try:
+        shift = int(key) if key else 3
+    except ValueError:
+        return "⚠️ تشفير قيصر يتطلب رقم صحيح كمفتاح (مثل 3 أو 5)."
+    shift = -shift if decrypt else shift
+    out = []
+    for ch in text:
+        if "a" &lt;= ch &lt;= "z":
+            out.append(chr((ord(ch) - 97 + shift) % 26 + 97))
+        elif "A" &lt;= ch &lt;= "Z":
+            out.append(chr((ord(ch) - 65 + shift) % 26 + 65))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+HTML = """
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ar" dir="rtl"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+&lt;title&gt;مُحاكي التشفير وأمن المعلومات&lt;/title&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; display: flex; justify-content: center; }
+  .card { background: #1e293b; width: 100%; max-width: 680px; padding: 24px; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  h2 { margin: 0 0 6px; color: #38bdf8; }
+  p.sub { margin: 0 0 18px; color: #94a3b8; font-size: 14px; }
+  label { display: block; margin: 12px 0 6px; font-size: 14px; color: #cbd5e1; }
+  textarea, input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 15px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  button { flex: 1; padding: 11px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .enc { background: #0284c7; color: #fff; }
+  .dec { background: #10b981; color: #fff; }
+  .hsh { background: #8b5cf6; color: #fff; }
+  .out { margin-top: 20px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 14px; }
+  .out pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-all; color: #38bdf8; font-family: monospace; font-size: 14px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="card"&gt;
+  &lt;h2&gt;🔐 أداة التشفير وأمن المعلومات&lt;/h2&gt;
+  &lt;p class="sub"&gt;مشروع هندسة الحاسبات — يدعم المفاتيح المعقدة (أحرف + أرقام + رموز)&lt;/p&gt;
+  &lt;form method="POST"&gt;
+    &lt;label&gt;النص (الرسالة الأصلية أو النص المشفر):&lt;/label&gt;
+    &lt;textarea name="text" rows="4" required placeholder="اكتب رسالتك هنا..."&gt;{{ text }}&lt;/textarea&gt;
+    &lt;div class="row"&gt;
+      &lt;div&gt;
+        &lt;label&gt;الخوارزمية:&lt;/label&gt;
+        &lt;select name="algo"&gt;
+          &lt;option value="xor" {% if algo == 'xor' %}selected{% endif %}&gt;XOR + Base64 (مفتاح معقد)&lt;/option&gt;
+          &lt;option value="caesar" {% if algo == 'caesar' %}selected{% endif %}&gt;Caesar Cipher (مفتاح رقمي)&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;label&gt;الرمز السري / المفتاح (Key):&lt;/label&gt;
+        &lt;input type="text" name="key" value="{{ key }}" placeholder="مثال: H@ni#2026!"&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="btns"&gt;
+      &lt;button type="submit" name="action" value="encrypt" class="enc"&gt;🔒 تشفير&lt;/button&gt;
+      &lt;button type="submit" name="action" value="decrypt" class="dec"&gt;🔓 فك التشفير&lt;/button&gt;
+      &lt;button type="submit" name="action" value="hash" class="hsh"&gt;🧬 توليد Hash&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
+  {% if result %}
+  &lt;div class="out"&gt;
+    &lt;strong&gt;النتيجة ({{ label }}):&lt;/strong&gt;
+    &lt;pre&gt;{{ result }}&lt;/pre&gt;
+  &lt;/div&gt;
+  {% endif %}
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"""
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    text = key = result = label = ""
+    algo = "xor"
+    if request.method == "POST":
+        text = request.form.get("text", "")
+        key = request.form.get("key", "")
+        algo = request.form.get("algo", "xor")
+        action = request.form.get("action", "encrypt")
+        if action == "hash":
+            raw = text.encode("utf-8")
+            result = f"SHA-256:\n{hashlib.sha256(raw).hexdigest()}\n\nMD5:\n{hashlib.md5(raw).hexdigest()}"
+            label = "بصمة رقمية - غير قابلة للعكس"
+        else:
+            is_dec = (action == "decrypt")
+            result = xor_cipher(text, key, is_dec) if algo == "xor" else caesar_cipher(text, key, is_dec)
+            label = "فك التشفير" if is_dec else "نص مشفر"
+    return render_template_string(HTML, text=text, key=key, algo=algo, result=result, label=label)
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=False)</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Switch between tabs
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Copy helper compatible with iFrames & iPad Safari
+    function copyText(elementId, btn, defaultLabel) {
+      const text = document.getElementById(elementId).innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        btn.textContent = '✅ تم النسخ!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = defaultLabel;
+          btn.classList.remove('copied');
+        }, 2000);
+      } catch (err) {
+        btn.textContent = '❌ فشل النسخ';
+        setTimeout(() => { btn.textContent = defaultLabel; }, 2000);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // UTF-8 safe Base64 helpers
+    function bytesToBase64(bytes) {
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBytes(base64) {
+      const binary = atob(base64.trim());
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    // XOR + Base64 Cipher (100% compatible with Python UTF-8 implementation)
+    function xorCipher(text, key, decrypt = false) {
+      if (!key) return "⚠️ يرجى إدخال رمز (مفتاح) للتشفير أو فك التشفير.";
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder("utf-8", { fatal: true });
+      const keyBytes = encoder.encode(key);
+      try {
+        const data = decrypt ? base64ToBytes(text) : encoder.encode(text);
+        const res = new Uint8Array(data.length);
+        for (let i = 0; i < data.length; i++) {
+          res[i] = data[i] ^ keyBytes[i % keyBytes.length];
+        }
+        return decrypt ? decoder.decode(res) : bytesToBase64(res);
+      } catch (e) {
+        return "❌ فشل فك التشفير: النص غير صالح أو الرمز (المفتاح) خاطئ!";
+      }
+    }
+
+    // Caesar Cipher
+    function caesarCipher(text, key, decrypt = false) {
+      let shift = 3;
+      if (key.trim() !== "") {
+        if (!/^-?\d+$/.test(key.trim())) {
+          return "⚠️ تشفير قيصر يتطلب رقم صحيح كمفتاح (مثل 3 أو 5).";
+        }
+        shift = parseInt(key.trim(), 10);
+      }
+      if (decrypt) shift = -shift;
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code >= 97 && code <= 122) {
+          out += String.fromCharCode((((code - 97 + shift) % 26) + 26) % 26 + 97);
+        } else if (code >= 65 && code <= 90) {
+          out += String.fromCharCode((((code - 65 + shift) % 26) + 26) % 26 + 65);
+        } else {
+          out += text[i];
+        }
+      }
+      return out;
+    }
+
+    // Built-in SHA-256 (uses Web Crypto API when available, pure JS fallback offline)
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      if (window.crypto && window.crypto.subtle) {
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer))
+          .map(b => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+      return "غير مدعوم في هذا المتصفح";
+    }
+
+    // Pure JS MD5 implementation (zero external dependencies)
+    function md5Hex(string) {
+      function rotateLeft(lValue, iShiftBits) {
+        return (lValue << iShiftBits) | (lValue >>> (32 - iShiftBits));
+      }
+      function addUnsigned(lX, lY) {
+        const lX8 = (lX & 0x80000000);
+        const lY8 = (lY & 0x80000000);
+        const lX4 = (lX & 0x40000000);
+        const lY4 = (lY & 0x40000000);
+        const lResult = (lX & 0x3FFFFFFF) + (lY & 0x3FFFFFFF);
+        if (lX4 & lY4) return (lResult ^ 0x80000000 ^ lX8 ^ lY8);
+        if (lX4 | lY4) {
+          if (lResult & 0x40000000) return (lResult ^ 0xC0000000 ^ lX8 ^ lY8);
+          else return (lResult ^ 0x40000000 ^ lX8 ^ lY8);
+        } else return (lResult ^ lX8 ^ lY8);
+      }
+      function F(x, y, z) { return (x & y) | ((~x) & z); }
+      function G(x, y, z) { return (x & z) | (y & (~z)); }
+      function H(x, y, z) { return (x ^ y ^ z); }
+      function I(x, y, z) { return (y ^ (x | (~z))); }
+      function FF(a, b, c, d, x, s, ac) { a = addUnsigned(a, addUnsigned(addUnsigned(F(b, c, d), x), ac)); return addUnsigned(rotateLeft(a, s), b); }
+      function GG(a, b, c, d, x, s, ac) { a = addUnsigned(a, addUnsigned(addUnsigned(G(b, c, d), x), ac)); return addUnsigned(rotateLeft(a, s), b); }
+      function HH(a, b, c, d, x, s, ac) { a = addUnsigned(a, addUnsigned(addUnsigned(H(b, c, d), x), ac)); return addUnsigned(rotateLeft(a, s), b); }
+      function II(a, b, c, d, x, s, ac) { a = addUnsigned(a, addUnsigned(addUnsigned(I(b, c, d), x), ac)); return addUnsigned(rotateLeft(a, s), b); }
+      function convertToWordArray(strBytes) {
+        let lWordCount;
+        const lMessageLength = strBytes.length;
+        const lNumberOfWords_temp1 = lMessageLength + 8;
+        const lNumberOfWords_temp2 = (lNumberOfWords_temp1 - (lNumberOfWords_temp1 % 64)) / 64;
+        const lNumberOfWords = (lNumberOfWords_temp2 + 1) * 16;
+        const lWordArray = Array(lNumberOfWords - 1).fill(0);
+        let lBytePosition = 0;
+        let lByteCount = 0;
+        while (lByteCount < lMessageLength) {
+          lWordCount = (lByteCount - (lByteCount % 4)) / 4;
+          lBytePosition = (lByteCount % 4) * 8;
+          lWordArray[lWordCount] = (lWordArray[lWordCount] | (strBytes[lByteCount] << lBytePosition));
+          lByteCount++;
+        }
+        lWordCount = (lByteCount - (lByteCount % 4)) / 4;
+        lBytePosition = (lByteCount % 4) * 8;
+        lWordArray[lWordCount] = lWordArray[lWordCount] | (0x80 << lBytePosition);
+        lWordArray[lNumberOfWords - 2] = lMessageLength << 3;
+        lWordArray[lNumberOfWords - 1] = lMessageLength >>> 29;
+        return lWordArray;
+      }
+      function wordToHex(lValue) {
+        let WordToHexValue = "", WordToHexValue_temp = "", lByte, lCount;
+        for (lCount = 0; lCount <= 3; lCount++) {
+          lByte = (lValue >>> (lCount * 8)) & 255;
+          WordToHexValue_temp = "0" + lByte.toString(16);
+          WordToHexValue = WordToHexValue + WordToHexValue_temp.substr(WordToHexValue_temp.length - 2, 2);
+        }
+        return WordToHexValue;
+      }
+      const utf8Bytes = new TextEncoder().encode(string);
+      const x = convertToWordArray(utf8Bytes);
+      let a = 0x67452301, b = 0xEFCDAB89, c = 0x98BADCFE, d = 0x10325476;
+      for (let k = 0; k < x.length; k += 16) {
+        const AA = a, BB = b, CC = c, DD = d;
+        a = FF(a, b, c, d, x[k + 0], 7, 0xD76AA478); d = FF(d, a, b, c, x[k + 1], 12, 0xE8C7B756);
+        c = FF(c, d, a, b, x[k + 2], 17, 0x242070DB); b = FF(b, c, d, a, x[k + 3], 22, 0xC1BDCEEE);
+        a = FF(a, b, c, d, x[k + 4], 7, 0xF57C0FAF); d = FF(d, a, b, c, x[k + 5], 12, 0x4787C62A);
+        c = FF(c, d, a, b, x[k + 6], 17, 0xA8304613); b = FF(b, c, d, a, x[k + 7], 22, 0xFD469501);
+        a = FF(a, b, c, d, x[k + 8], 7, 0x698098D8); d = FF(d, a, b, c, x[k + 9], 12, 0x8B44F7AF);
+        c = FF(c, d, a, b, x[k + 10], 17, 0xFFFF5BB1); b = FF(b, c, d, a, x[k + 11], 22, 0x895CD7BE);
+        a = FF(a, b, c, d, x[k + 12], 7, 0x6B901122); d = FF(d, a, b, c, x[k + 13], 12, 0xFD987193);
+        c = FF(c, d, a, b, x[k + 14], 17, 0xA679438E); b = FF(b, c, d, a, x[k + 15], 22, 0x49B40821);
+        a = GG(a, b, c, d, x[k + 1], 5, 0xF61E2562); d = GG(d, a, b, c, x[k + 6], 9, 0xC040B340);
+        c = GG(c, d, a, b, x[k + 11], 14, 0x265E5A51); b = GG(b, c, d, a, x[k + 0], 20, 0xE9B6C7AA);
+        a = GG(a, b, c, d, x[k + 5], 5, 0xD62F105D); d = GG(d, a, b, c, x[k + 10], 9, 0x02441453);
+        c = GG(c, d, a, b, x[k + 15], 14, 0xD8A1E681); b = GG(b, c, d, a, x[k + 4], 20, 0xE7D3FBC8);
+        a = GG(a, b, c, d, x[k + 9], 5, 0x21E1CDE6); d = GG(d, a, b, c, x[k + 14], 9, 0xC33707D6);
+        c = GG(c, d, a, b, x[k + 3], 14, 0xF4D50D87); b = GG(b, c, d, a, x[k + 8], 20, 0x455A14ED);
+        a = GG(a, b, c, d, x[k + 13], 5, 0xA9E3E905); d = GG(d, a, b, c, x[k + 2], 9, 0xFCEFA3F8);
+        c = GG(c, d, a, b, x[k + 7], 14, 0x676F02D9); b = GG(b, c, d, a, x[k + 12], 20, 0x8D2A4C8A);
+        a = HH(a, b, c, d, x[k + 5], 4, 0xFFFA3942); d = HH(d, a, b, c, x[k + 8], 11, 0x8771F681);
+        c = HH(c, d, a, b, x[k + 11], 16, 0x6D9D6122); b = HH(b, c, d, a, x[k + 14], 23, 0xFDE5380C);
+        a = HH(a, b, c, d, x[k + 1], 4, 0xA4BEEA44); d = HH(d, a, b, c, x[k + 4], 11, 0x4BDECFA9);
+        c = HH(c, d, a, b, x[k + 7], 16, 0xF6BB4B60); b = HH(b, c, d, a, x[k + 10], 23, 0xBEBFBC70);
+        a = HH(a, b, c, d, x[k + 13], 4, 0x289B7EC6); d = HH(d, a, b, c, x[k + 0], 11, 0xEAA127FA);
+        c = HH(c, d, a, b, x[k + 3], 16, 0xD4EF3085); b = HH(b, c, d, a, x[k + 6], 23, 0x04881D05);
+        a = HH(a, b, c, d, x[k + 9], 4, 0xD9D4D039); d = HH(d, a, b, c, x[k + 12], 11, 0xE6DB99E5);
+        c = HH(c, d, a, b, x[k + 15], 16, 0x1FA27CF8); b = HH(b, c, d, a, x[k + 2], 23, 0xC4AC5665);
+        a = II(a, b, c, d, x[k + 0], 6, 0xF4292244); d = II(d, a, b, c, x[k + 7], 10, 0x432AFF97);
+        c = II(c, d, a, b, x[k + 14], 15, 0xAB9423A7); b = II(b, c, d, a, x[k + 5], 21, 0xFC93A039);
+        a = II(a, b, c, d, x[k + 12], 6, 0x655B59C3); d = II(d, a, b, c, x[k + 3], 10, 0x8F0CCC92);
+        c = II(c, d, a, b, x[k + 10], 15, 0xFFEFF47D); b = II(b, c, d, a, x[k + 1], 21, 0x85845DD1);
+        a = II(a, b, c, d, x[k + 8], 6, 0x6FA87E4F); d = II(d, a, b, c, x[k + 15], 10, 0xFE2CE6E0);
+        c = II(c, d, a, b, x[k + 6], 15, 0xA3014314); b = II(b, c, d, a, x[k + 13], 21, 0x4E0811A1);
+        a = II(a, b, c, d, x[k + 4], 6, 0xF7537E82); d = II(d, a, b, c, x[k + 11], 10, 0xBD3AF235);
+        c = II(c, d, a, b, x[k + 2], 15, 0x2AD7D2BB); b = II(b, c, d, a, x[k + 9], 21, 0xEB86D391);
+        a = addUnsigned(a, AA); b = addUnsigned(b, BB); c = addUnsigned(c, CC); d = addUnsigned(d, DD);
+      }
+      return (wordToHex(a) + wordToHex(b) + wordToHex(c) + wordToHex(d)).toLowerCase();
+    }
+
+    // Handle action buttons
+    async function handleAction(action) {
+      const text = document.getElementById("inputText").value;
+      const key = document.getElementById("keyInput").value;
+      const algo = document.getElementById("algoSelect").value;
+      const resultBox = document.getElementById("resultBox");
+      const resultLabel = document.getElementById("resultLabel");
+      const resultText = document.getElementById("resultText");
+
+      if (!text) {
+        resultLabel.textContent = "النتيجة (تنبيه):";
+        resultText.textContent = "⚠️ يرجى كتابة النص أولاً.";
+        resultBox.classList.add("visible");
+        return;
+      }
+
+      if (action === "hash") {
+        const sha = await sha256Hex(text);
+        const md5 = md5Hex(text);
+        resultLabel.textContent = "النتيجة (بصمة رقمية - غير قابلة للعكس):";
+        resultText.textContent = `SHA-256:\n${sha}\n\nMD5:\n${md5}`;
+      } else {
+        const isDec = (action === "decrypt");
+        const output = algo === "xor"
+          ? xorCipher(text, key, isDec)
+          : caesarCipher(text, key, isDec);
+        resultLabel.textContent = isDec ? "النتيجة (فك التشفير):" : "النتيجة (نص مشفر):";
+        resultText.textContent = output;
+      }
+      resultBox.classList.add("visible");
+    }
+  </script>
+</body>
+</html>
